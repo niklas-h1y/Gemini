@@ -1,6 +1,6 @@
-# Qwen3
+# Gemini
 
-A browser-based chat UI powered by the Qwen3 0.6B model and Hugging Face Transformers.js. Inference runs locally in the browser using WebGPU where supported, with a WASM fallback.
+A mobile-friendly browser chat UI branded Gemini, powered by the Qwen3 0.6B model and Hugging Face Transformers.js. Model loading and inference run in a dedicated Web Worker using CPU/WASM.
 
 ## Run locally
 
@@ -21,10 +21,10 @@ The app loads `systemprompt.txt` as-is and substitutes the current date, local t
 - **Runtime:** [Transformers.js](https://huggingface.co/docs/transformers.js)
 - **Model:** [onnx-community/Qwen3-0.6B-ONNX](https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX)
 - **Quantization:** 4-bit
-- **Execution:** WebGPU where supported; WASM otherwise
+- **Execution:** CPU/WASM only, in a dedicated Web Worker (no WebGPU)
 - **Model files:** downloaded from Hugging Face on first use and cached by the browser
 
-The model is much smaller than the previous Gemma 3 1B model, but it is still a substantial download for a phone. Performance depends on your device's memory and browser support. An internet connection is required for the initial download.
+The model is much smaller than the previous Gemma 3 1B model, but it is still a substantial download for a phone. Generation is capped at 300 new tokens and receives only the system prompt plus the latest two user/assistant pairs to bound KV-cache growth. Performance depends on your device and browser memory limits. An internet connection is required for the initial download.
 
 Qwen3 0.6B is distributed under the Apache 2.0 license. See the model card for details.
 
