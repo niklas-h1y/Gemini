@@ -25,9 +25,9 @@
       <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Not loaded</span></div>
     </header>
     <main>
-      <section class="intro" id="intro"><h1>What’s on your mind?</h1><p>Gemini runs in your browser, powered by Qwen3. Your conversation stays on this device.</p></section>
+      <section class="intro" id="intro"><h1>What’s on your mind?</h1><p>Gemini runs in your browser, powered by SmolLM2. Your conversation stays on this device.</p></section>
       <section class="setup" aria-live="polite">
-        <div class="setup-top"><strong id="loadTitle">Loading Qwen3…</strong><small id="loadDetail">Qwen3 · 0.6B · 4-bit</small></div>
+        <div class="setup-top"><strong id="loadTitle">Loading SmolLM2…</strong><small id="loadDetail">SmolLM2 · 360M · 4-bit</small></div>
         <div class="progress"><div class="bar" id="progressBar"></div></div>
         <div class="location"><input id="locationInput" type="text" placeholder="Optional location for the system prompt (e.g. Berlin, Germany)" aria-label="Optional location"></div>
       </section>
@@ -37,10 +37,10 @@
         <div class="actions"><span id="hint">Runs locally with Transformers.js</span><span><button class="text-button" id="loadButton" type="button">Load model</button><button class="text-button" id="clearButton" type="button">Clear chat</button></span></div>
       </div>
     </main>
-    <footer>Gemini · Powered by Qwen3 0.6B · First load requires an internet connection</footer>
+    <footer>Gemini · Powered by SmolLM2 360M · First load requires an internet connection</footer>
   </div>
   <script type="module">
-    const MODEL_ID = 'onnx-community/Qwen3-0.6B-ONNX';
+    const MODEL_ID = 'onnx-community/SmolLM2-360M-Instruct-ONNX';
     const $ = (id) => document.getElementById(id);
     const state = { worker: null, systemPrompt: null, history: [], loading: false, generating: false, ready: false };
     const messagesEl = $('messages');
@@ -127,7 +127,7 @@
       } else if (data.type === 'ready') {
         state.loading = false;
         state.ready = true;
-        setProgress(100, 'Qwen3 is ready', 'System prompt loaded · CPU/WASM · 4-bit');
+        setProgress(100, 'SmolLM2 is ready', 'System prompt loaded · CPU/WASM · 4-bit');
         setStatus('Ready', 'ready');
         $('hint').textContent = 'Model ready · CPU/WASM worker';
         $('promptInput').disabled = false;
@@ -149,7 +149,7 @@
         if (state.loading) {
           state.loading = false;
           setStatus('Load failed');
-          setProgress(0, 'Could not load Qwen3', data.message || 'Check your connection and retry.');
+          setProgress(0, 'Could not load SmolLM2', data.message || 'Check your connection and retry.');
           $('hint').innerHTML = '<span class="error">Model failed to load. Tap Retry load.</span>';
           $('loadButton').disabled = false;
           $('loadButton').textContent = 'Retry load';
@@ -185,7 +185,7 @@
     });
     $('clearButton').addEventListener('click', () => {
       state.history = [];
-      messagesEl.innerHTML = '<div class="empty" id="emptyState">Chat cleared. Qwen3 remains loaded.</div>';
+      messagesEl.innerHTML = '<div class="empty" id="emptyState">Chat cleared. SmolLM2 remains loaded.</div>';
     });
     $('locationInput').value = localStorage.getItem('gemini-location') || '';
     $('locationInput').addEventListener('change', () => localStorage.setItem('gemini-location', $('locationInput').value.trim()));
