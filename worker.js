@@ -27,10 +27,10 @@ self.addEventListener('message', async (event) => {
           self.postMessage({ type: 'progress', value: 96, title: 'Preparing SmolLM2…', detail: info.file || 'Almost ready' });
         }
       };
-      self.postMessage({ type: 'progress', value: 8, title: 'Downloading SmolLM2…', detail: 'CPU/WASM · 4-bit quantization' });
+      self.postMessage({ type: 'progress', value: 8, title: 'Downloading SmolLM2…', detail: 'CPU/WASM · 8-bit quantization' });
       generator = await pipeline('text-generation', MODEL_ID, {
         device: 'wasm',
-        dtype: 'q4',
+        dtype: 'q8',
         progress_callback
       });
       self.postMessage({ type: 'ready' });
