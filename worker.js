@@ -1,4 +1,4 @@
-import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0-next.1';
+import { pipeline, TextStreamer, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0-next.1';
 
 const MODEL_ID = 'onnx-community/SmolLM2-360M-Instruct-ONNX';
 let generator = null;
@@ -38,13 +38,22 @@ self.addEventListener('message', async (event) => {
       const messages = Array.isArray(data.messages) ? data.messages : [];
       const system = messages.find(message => message.role === 'system');
       const recent = messages.filter(message => message.role !== 'system').slice(-4);
+      self.postMessage({ type: 'stream-start' });
+      const streamer = new TextStreamer(generator.tokenizer, {
+        skip_prompt: true,
+        skip_special_tokens: true,
+        callback_function: (text) => {
+          if (text) self.postMessage({ type: 'token', text });
+        }
+      });
       const output = await generator([
         ...(system ? [system] : []),
         ...recent
       ], {
         max_new_tokens: 300,
         do_sample: false,
-        repetition_penalty: 1.08
+        repetition_penalty: 1.08,
+        streamer
       });
       const generated = output?.[0]?.generated_text;
       const last = Array.isArray(generated) ? generated[generated.length - 1] : generated;
