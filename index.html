@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101114">
-  <title>Qwen3 · Local AI</title>
+  <title>Gemini · Local AI</title>
   <style>
     :root{color-scheme:dark;--bg:#101114;--panel:#17191e;--line:#2b2e37;--text:#f2f3f5;--muted:#999eaa;--accent:#b7a5ff;--danger:#ff8e9b}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29243b 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
@@ -21,11 +21,11 @@
 <body>
   <div class="shell">
     <header>
-      <div class="brand"><div class="logo">✳</div><span>Qwen3</span><span class="tag">Local inference</span></div>
+      <div class="brand"><div class="logo">✳</div><span>Gemini</span><span class="tag">Local inference</span></div>
       <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Not loaded</span></div>
     </header>
     <main>
-      <section class="intro" id="intro"><h1>What’s on your mind?</h1><p>Qwen3 runs in your browser. Your conversation stays on this device.</p></section>
+      <section class="intro" id="intro"><h1>What’s on your mind?</h1><p>Gemini runs in your browser, powered by Qwen3. Your conversation stays on this device.</p></section>
       <section class="setup" aria-live="polite">
         <div class="setup-top"><strong id="loadTitle">Loading Qwen3…</strong><small id="loadDetail">Qwen3 · 0.6B · 4-bit</small></div>
         <div class="progress"><div class="bar" id="progressBar"></div></div>
@@ -33,11 +33,11 @@
       </section>
       <section id="messages" aria-live="polite"><div class="empty" id="emptyState">The model downloads once, then stays cached in your browser. This may take a few minutes.</div></section>
       <div class="composer-wrap">
-        <form class="composer" id="chatForm"><textarea id="promptInput" rows="1" placeholder="Message Qwen3…" aria-label="Message Qwen3" disabled></textarea><button class="send" id="sendButton" type="submit" aria-label="Send message" disabled>↑</button></form>
+        <form class="composer" id="chatForm"><textarea id="promptInput" rows="1" placeholder="Message Gemini…" aria-label="Message Gemini" disabled></textarea><button class="send" id="sendButton" type="submit" aria-label="Send message" disabled>↑</button></form>
         <div class="actions"><span id="hint">Runs locally with Transformers.js</span><span><button class="text-button" id="loadButton" type="button">Load model</button><button class="text-button" id="clearButton" type="button">Clear chat</button></span></div>
       </div>
     </main>
-    <footer>Transformers.js · Qwen3 0.6B · First load requires an internet connection</footer>
+    <footer>Gemini · Powered by Qwen3 0.6B · First load requires an internet connection</footer>
   </div>
   <script type="module">
     import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0-next.1';
@@ -79,7 +79,7 @@
       row.className = 'message ' + role;
       const avatar = document.createElement('div');
       avatar.className = 'avatar';
-      avatar.textContent = role === 'user' ? 'Y' : 'Q';
+      avatar.textContent = role === 'user' ? 'Y' : 'G';
       const bubble = document.createElement('div');
       bubble.className = 'bubble';
       bubble.textContent = text;
