@@ -1,6 +1,6 @@
 import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0-next.1';
 
-const MODEL_ID = 'onnx-community/Qwen3-0.6B-ONNX';
+const MODEL_ID = 'onnx-community/SmolLM2-360M-Instruct-ONNX';
 let generator = null;
 env.allowLocalModels = false;
 env.useBrowserCache = true;
@@ -19,14 +19,14 @@ self.addEventListener('message', async (event) => {
           self.postMessage({
             type: 'progress',
             value: 8 + pct * 0.88,
-            title: 'Downloading Qwen3…',
+            title: 'Downloading SmolLM2…',
             detail: (info.file || 'Model files') + ' · ' + pct + '%'
           });
         } else if (info.status === 'done') {
-          self.postMessage({ type: 'progress', value: 96, title: 'Preparing Qwen3…', detail: info.file || 'Almost ready' });
+          self.postMessage({ type: 'progress', value: 96, title: 'Preparing SmolLM2…', detail: info.file || 'Almost ready' });
         }
       };
-      self.postMessage({ type: 'progress', value: 8, title: 'Downloading Qwen3…', detail: 'CPU/WASM · 4-bit quantization' });
+      self.postMessage({ type: 'progress', value: 8, title: 'Downloading SmolLM2…', detail: 'CPU/WASM · 4-bit quantization' });
       generator = await pipeline('text-generation', MODEL_ID, {
         device: 'wasm',
         dtype: 'q4',
