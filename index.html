@@ -111,8 +111,8 @@
       $('promptInput').value = '';
       $('promptInput').style.height = 'auto';
       setBusy(true);
-      setStatus('Thinking', 'busy');
-      const pending = addMessage('assistant', 'Thinking…');
+      setStatus('Generating', 'busy');
+      const pending = addMessage('assistant', '');
       const recentHistory = state.history.slice(-4);
       worker.postMessage({
         type: 'generate',
@@ -137,6 +137,13 @@
         $('promptInput').focus();
       } else if (data.type === 'loaded') {
         // Worker finished fetching the unchanged prompt and is initializing the model.
+      } else if (data.type === 'stream-start') {
+        if (state.pendingBubble) state.pendingBubble.textContent = '';
+      } else if (data.type === 'token') {
+        if (state.pendingBubble) {
+          state.pendingBubble.textContent += data.text;
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
       } else if (data.type === 'response') {
         if (state.pendingBubble) state.pendingBubble.textContent = data.text;
         state.history.push({ role: 'assistant', content: data.text });
