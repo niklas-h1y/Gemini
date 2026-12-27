@@ -24,7 +24,7 @@ The app loads `systemprompt.txt` as-is and substitutes the current date, local t
 - **Execution:** CPU/WASM only, in a dedicated Web Worker (no WebGPU)
 - **Model files:** downloaded from Hugging Face on first use and cached by the browser
 
-The model is much smaller than the previous Gemma 3 1B model, but it is still a substantial download for a phone. Generation is capped at 300 new tokens and receives only the system prompt plus the latest two user/assistant pairs to bound KV-cache growth. Performance depends on your device and browser memory limits. An internet connection is required for the initial download.
+SmolLM2 360M has 360 million parameters, down from Qwen3's 600 million, and its 4-bit ONNX weights are approximately 386 MB. It is a smaller instruction-tuned model intended for lightweight on-device use. Generation is capped at 300 new tokens and receives only the system prompt plus the latest two user/assistant pairs to bound KV-cache growth. Performance depends on your device and browser memory limits. An internet connection is required for the initial download.
 
 SmolLM2 360M is distributed under the Apache 2.0 license. See the model card for details.
 
