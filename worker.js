@@ -4,6 +4,7 @@ const MODEL_ID = 'onnx-community/SmolLM2-360M-Instruct-ONNX';
 let generator = null;
 env.allowLocalModels = false;
 env.useBrowserCache = true;
+env.backends.onnx.wasm.numThreads = 1;
 
 self.addEventListener('message', async (event) => {
   const data = event.data || {};
