@@ -40,14 +40,12 @@
     <footer>Gemini · Powered by Qwen3 0.6B · First load requires an internet connection</footer>
   </div>
   <script type="module">
-    import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0-next.1';
-
     const MODEL_ID = 'onnx-community/Qwen3-0.6B-ONNX';
     const $ = (id) => document.getElementById(id);
-    const state = { generator: null, systemPrompt: null, history: [], loading: false, generating: false };
+    const state = { worker: null, systemPrompt: null, history: [], loading: false, generating: false, ready: false };
     const messagesEl = $('messages');
-    env.allowLocalModels = false;
-    env.useBrowserCache = true;
+    const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    state.worker = worker;
 
     function setStatus(label, mode = '') {
       $('statusText').textContent = label;
@@ -60,10 +58,10 @@
     }
     function setBusy(busy) {
       state.generating = busy;
-      $('sendButton').disabled = busy || !state.generator;
-      $('promptInput').disabled = busy || !state.generator;
+      $('sendButton').disabled = busy || !state.ready;
+      $('promptInput').disabled = busy || !state.ready;
       $('loadButton').disabled = busy || state.loading;
-      if (!busy && state.generator) $('promptInput').focus();
+      if (!busy && state.ready) $('promptInput').focus();
     }
     function currentSystemPrompt() {
       const now = new Date();
@@ -88,58 +86,16 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
       return bubble;
     }
-    async function loadModel() {
-      if (state.loading || state.generator) return;
+    function loadModel() {
+      if (state.loading || state.ready) return;
       state.loading = true;
       $('loadButton').disabled = true;
       setStatus('Loading model', 'busy');
       setProgress(3, 'Loading system prompt…', 'systemprompt.txt');
-      try {
-        const response = await fetch('./systemprompt.txt', { cache: 'no-store' });
-        if (!response.ok) throw new Error('Could not load systemprompt.txt (HTTP ' + response.status + ').');
-        state.systemPrompt = await response.text();
-        if (!state.systemPrompt.trim()) throw new Error('systemprompt.txt is empty.');
-        const useWebGPU = !!navigator.gpu;
-        setProgress(8, 'Downloading Qwen3…', 'First download; progress is approximate.');
-        const progress_callback = (info) => {
-          if (info.status === 'progress' && Number.isFinite(info.progress)) {
-            const pct = Math.round(info.progress);
-            setProgress(8 + pct * .88, 'Downloading Qwen3…', (info.file || 'Model files') + ' · ' + pct + '%');
-          } else if (info.status === 'done') {
-            setProgress(96, 'Preparing Qwen3…', info.file || 'Almost ready');
-          }
-        };
-        try {
-          state.generator = await pipeline('text-generation', MODEL_ID, {
-            dtype: useWebGPU ? 'q4f16' : 'q4',
-            device: useWebGPU ? 'webgpu' : 'wasm',
-            progress_callback
-          });
-        } catch (acceleratorError) {
-          if (!useWebGPU) throw acceleratorError;
-          console.warn('WebGPU initialization failed; retrying with WASM.', acceleratorError);
-          setProgress(10, 'Switching to CPU mode…', 'This device will use the WASM runtime.');
-          state.generator = await pipeline('text-generation', MODEL_ID, { dtype: 'q4', device: 'wasm', progress_callback });
-        }
-        setProgress(100, 'Qwen3 is ready', 'System prompt loaded · ' + (useWebGPU ? 'WebGPU / WASM fallback' : 'WASM'));
-        setStatus('Ready', 'ready');
-        $('hint').textContent = 'Model ready · ' + (useWebGPU ? 'WebGPU' : 'CPU/WASM');
-        $('promptInput').disabled = false;
-        $('sendButton').disabled = false;
-        $('promptInput').focus();
-      } catch (error) {
-        console.error(error);
-        setStatus('Load failed');
-        setProgress(0, 'Could not load Qwen3', error.message || 'Check your connection and retry.');
-        $('hint').innerHTML = '<span class="error">Model failed to load. Tap Retry load.</span>';
-      } finally {
-        state.loading = false;
-        $('loadButton').disabled = !!state.generator;
-        $('loadButton').textContent = state.generator ? 'Model loaded' : 'Retry load';
-      }
+      worker.postMessage({ type: 'load' });
     }
     async function sendMessage(text) {
-      if (!state.generator || state.generating || !text.trim()) return;
+      if (!state.ready || state.generating || !text.trim()) return;
       const userText = text.trim();
       addMessage('user', userText);
       state.history.push({ role: 'user', content: userText });
@@ -148,29 +104,66 @@
       setBusy(true);
       setStatus('Thinking', 'busy');
       const pending = addMessage('assistant', 'Thinking…');
-      try {
-        const messages = [{ role: 'system', content: currentSystemPrompt() }, ...state.history];
-        const output = await state.generator(messages, {
-          max_new_tokens: 384,
-          do_sample: false,
-          repetition_penalty: 1.08
-        });
-        const generated = output?.[0]?.generated_text;
-        const last = Array.isArray(generated) ? generated[generated.length - 1] : generated;
-        const answer = (typeof last === 'string' ? last : last?.content || '').trim() || 'I couldn’t generate a response. Please try again.';
-        pending.textContent = answer;
-        state.history.push({ role: 'assistant', content: answer });
-      } catch (error) {
-        console.error(error);
-        pending.textContent = 'Generation failed: ' + (error.message || 'Unknown error');
-        pending.classList.add('error');
-        state.history.pop();
-      } finally {
+      const recentHistory = state.history.slice(-4);
+      worker.postMessage({
+        type: 'generate',
+        messages: [{ role: 'system', content: currentSystemPrompt() }, ...recentHistory]
+      });
+      state.pendingBubble = pending;
+    }
+    worker.addEventListener('message', (event) => {
+      const data = event.data || {};
+      if (data.type === 'progress') {
+        setProgress(data.value ?? 8, data.title, data.detail);
+      } else if (data.type === 'ready') {
+        state.loading = false;
+        state.ready = true;
+        setProgress(100, 'Qwen3 is ready', 'System prompt loaded · CPU/WASM · 4-bit');
+        setStatus('Ready', 'ready');
+        $('hint').textContent = 'Model ready · CPU/WASM worker';
+        $('promptInput').disabled = false;
+        $('sendButton').disabled = false;
+        $('loadButton').disabled = true;
+        $('loadButton').textContent = 'Model loaded';
+        $('promptInput').focus();
+      } else if (data.type === 'loaded') {
+        // Worker finished fetching the unchanged prompt and is initializing the model.
+      } else if (data.type === 'response') {
+        if (state.pendingBubble) state.pendingBubble.textContent = data.text;
+        state.history.push({ role: 'assistant', content: data.text });
+        state.pendingBubble = null;
         setBusy(false);
         setStatus('Ready', 'ready');
         messagesEl.scrollTop = messagesEl.scrollHeight;
+      } else if (data.type === 'error') {
+        console.error(data.message);
+        if (state.loading) {
+          state.loading = false;
+          setStatus('Load failed');
+          setProgress(0, 'Could not load Qwen3', data.message || 'Check your connection and retry.');
+          $('hint').innerHTML = '<span class="error">Model failed to load. Tap Retry load.</span>';
+          $('loadButton').disabled = false;
+          $('loadButton').textContent = 'Retry load';
+        } else {
+          if (state.pendingBubble) {
+            state.pendingBubble.textContent = 'Generation failed: ' + (data.message || 'Unknown error');
+            state.pendingBubble.classList.add('error');
+          }
+          state.pendingBubble = null;
+          if (state.history.at(-1)?.role === 'user') state.history.pop();
+          setBusy(false);
+          setStatus('Ready', 'ready');
+        }
       }
-    }
+    });
+    worker.addEventListener('error', (event) => {
+      console.error(event.message);
+      state.loading = false;
+      setStatus('Worker failed');
+      setProgress(0, 'Worker error', event.message || 'Reload the page and retry.');
+      $('loadButton').disabled = false;
+      $('loadButton').textContent = 'Retry load';
+    });
     $('loadButton').addEventListener('click', loadModel);
     $('chatForm').addEventListener('submit', (event) => { event.preventDefault(); sendMessage($('promptInput').value); });
     $('promptInput').addEventListener('input', (event) => {
@@ -187,7 +180,27 @@
     });
     $('locationInput').value = localStorage.getItem('gemini-location') || '';
     $('locationInput').addEventListener('change', () => localStorage.setItem('gemini-location', $('locationInput').value.trim()));
-    loadModel();
+
+    async function fetchSystemPrompt() {
+      const response = await fetch('./systemprompt.txt', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Could not load systemprompt.txt (HTTP ' + response.status + ').');
+      state.systemPrompt = await response.text();
+      if (!state.systemPrompt.trim()) throw new Error('systemprompt.txt is empty.');
+      worker.postMessage({ type: 'init', modelId: MODEL_ID });
+    }
+    fetchSystemPrompt().catch((error) => {
+      setStatus('Load failed');
+      setProgress(0, 'Could not load system prompt', error.message);
+      $('loadButton').disabled = false;
+      $('loadButton').textContent = 'Retry load';
+    });
+    $('loadButton').addEventListener('click', () => {
+      if (!state.systemPrompt) fetchSystemPrompt().catch(error => {
+        setProgress(0, 'Could not load system prompt', error.message);
+        $('loadButton').disabled = false;
+      });
+      else loadModel();
+    });
   </script>
 </body>
 </html>
