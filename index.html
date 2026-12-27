@@ -27,7 +27,7 @@
     <main>
       <section class="intro" id="intro"><h1>What’s on your mind?</h1><p>Gemini runs in your browser, powered by SmolLM2. Your conversation stays on this device.</p></section>
       <section class="setup" aria-live="polite">
-        <div class="setup-top"><strong id="loadTitle">Loading SmolLM2…</strong><small id="loadDetail">SmolLM2 · 360M · 4-bit</small></div>
+        <div class="setup-top"><strong id="loadTitle">Loading SmolLM2…</strong><small id="loadDetail">SmolLM2 · 360M · 8-bit</small></div>
         <div class="progress"><div class="bar" id="progressBar"></div></div>
         <div class="location"><input id="locationInput" type="text" placeholder="Optional location for the system prompt (e.g. Berlin, Germany)" aria-label="Optional location"></div>
       </section>
@@ -44,7 +44,7 @@
     const $ = (id) => document.getElementById(id);
     const state = { worker: null, systemPrompt: null, history: [], loading: false, generating: false, ready: false };
     const messagesEl = $('messages');
-    const worker = new Worker(new URL('./worker.js?v=2', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('./worker.js?v=3', import.meta.url), { type: 'module' });
     state.worker = worker;
 
     function setStatus(label, mode = '') {
@@ -127,7 +127,7 @@
       } else if (data.type === 'ready') {
         state.loading = false;
         state.ready = true;
-        setProgress(100, 'SmolLM2 is ready', 'System prompt loaded · CPU/WASM · 4-bit');
+        setProgress(100, 'SmolLM2 is ready', 'System prompt loaded · CPU/WASM · 8-bit');
         setStatus('Ready', 'ready');
         $('hint').textContent = 'Model ready · CPU/WASM worker';
         $('promptInput').disabled = false;
