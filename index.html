@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <title>Gemini · Local AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101114;--panel:#17191e;--panel2:#1d2027;--line:#2b2e37;--text:#f2f3f5;--muted:#999eaa;--accent:#b7a5ff;--accent2:#8b79e8;--danger:#ff8e9b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29243b 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    button,textarea,input{font:inherit}button{cursor:pointer}.shell{max-width:920px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:0 22px}
+    header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12;gap:14px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:650;letter-spacing:.01em}.logo{width:34px;height:34px;border-radius:12px;background:linear-gradient(145deg,#c8baff,#7864d6);display:grid;place-items:center;color:#181323;font-size:19px;font-weight:800;box-shadow:0 5px 24px #a18bff35}
+    .tag{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 9px}
+    .status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#777}.dot.ready{background:#74d7a1;box-shadow:0 0 10px #74d7a180}.dot.busy{background:#e8c879}
+    main{flex:1;display:flex;flex-direction:column;min-height:0}.intro{text-align:center;padding:56px 10px 28px}.intro h1{font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-.04em;margin:0 0 12px}.intro p{margin:0;color:var(--muted);font-size:14px}
+    .setup{max-width:620px;width:100%;margin:0 auto 24px;padding:16px 18px;background:#17191ebf;border:1px solid var(--line);border-radius:16px}.setup-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.setup strong{font-size:13px}.setup small{color:var(--muted);font-size:12px}.progress{height:5px;background:#30333c;border-radius:99px;overflow:hidden;margin-top:12px}.bar{height:100%;width:0;background:linear-gradient(90deg,#8e7ae7,#c0b2ff);transition:width .25s}
+    .location{display:flex;gap:8px;margin-top:12px}.location input{width:100%;background:#101216;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px 10px;font-size:12px;outline:none}.location input:focus,textarea:focus{border-color:#8877dc}
+    #messages{flex:1;display:flex;flex-direction:column;gap:18px;padding:14px 0 26px;overflow-y:auto;min-height:220px}.empty{margin:auto;text-align:center;color:var(--muted);font-size:13px;padding:28px}.message{display:flex;gap:12px;max-width:100%;animation:appear .18s ease-out}.message.user{justify-content:flex-end}.avatar{flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:#29243b;color:#c9bdff;display:grid;place-items:center;font-size:13px;font-weight:700}.message.user .avatar{order:2;background:#30323b;color:#e3e4e9}.bubble{max-width:min(760px,calc(100% - 44px));padding:12px 15px;border-radius:4px 15px 15px 15px;background:var(--panel);border:1px solid #ffffff0d;white-space:pre-wrap;overflow-wrap:anywhere}.message.user .bubble{order:1;background:#292633;border-color:#51486c;border-radius:15px 4px 15px 15px}.bubble p{margin:0 0 10px}.bubble p:last-child{margin-bottom:0}.bubble code{background:#292c35;padding:2px 5px;border-radius:5px;font-family:ui-monospace,monospace;font-size:.9em}
+    .composer-wrap{position:sticky;bottom:0;padding:16px 0 22px;background:linear-gradient(transparent,var(--bg) 18%)}.composer{display:flex;align-items:flex-end;gap:10px;padding:10px;background:#191b21;border:1px solid #383b46;border-radius:17px;box-shadow:0 14px 45px #0005}.composer:focus-within{border-color:#7666c4}textarea{flex:1;resize:none;max-height:180px;min-height:46px;padding:11px 8px;border:0;outline:0;background:transparent;color:var(--text);line-height:1.45}textarea::placeholder{color:#777d89}.send{width:42px;height:42px;border:0;border-radius:12px;background:var(--accent);color:#171321;font-size:18px;font-weight:800;transition:.15s}.send:hover{background:#c9bdff;transform:translateY(-1px)}.send:disabled{opacity:.35;cursor:not-allowed;transform:none}.actions{display:flex;justify-content:space-between;align-items:center;padding:9px 4px 0;color:var(--muted);font-size:11px}.text-button{background:none;border:0;color:#b8adf1;font-size:11px;padding:3px 5px}.text-button:hover{color:white}
+    .error{color:var(--danger)}footer{text-align:center;color:#6f7480;font-size:11px;padding:0 0 16px}
+    @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+    @media(max-width:600px){.shell{padding:0 14px}header{height:64px}.intro{padding:38px 4px 22px}.tag{display:none}.setup{padding:13px}.bubble{padding:10px 12px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="logo">✳</div><span>Gemini</span><span class="tag">Local inference</span></div>
+      <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Not loaded</span></div>
+    </header>
+    <main>
+      <section class="intro" id="intro">
+        <h1>What’s on your mind?</h1>
+        <p>Gemma runs in your browser. Your conversation stays on this device.</p>
+      </section>
+      <section class="setup" aria-live="polite">
+        <div class="setup-top"><strong id="loadTitle">Ready when you are</strong><small id="loadDetail">Gemma 3 · 1B · 4-bit</small></div>
+        <div class="progress"><div class="bar" id="progressBar"></div></div>
+        <div class="location">
+          <input id="locationInput" type="text" placeholder="Optional location for the system prompt (e.g. Berlin, Germany)" aria-label="Optional location">
+        </div>
+      </section>
+      <section id="messages" aria-live="polite"><div class="empty" id="emptyState">Load the model to start chatting. The first download may take a few minutes.</div></section>
+      <div class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <textarea id="promptInput" rows="1" placeholder="Message Gemini…" aria-label="Message Gemini" disabled></textarea>
+          <button class="send" id="sendButton" type="submit" aria-label="Send message" disabled>↑</button>
+        </form>
+        <div class="actions"><span id="hint">Runs locally with Transformers.js</span><span><button class="text-button" id="loadButton" type="button">Load model</button><button class="text-button" id="clearButton" type="button">Clear chat</button></span></div>
+      </div>
+    </main>
+    <footer>Powered by Transformers.js · Gemma 3 1B IT · First use requires an internet connection</footer>
+  </div>
+
+  <script type="module">
+    import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0-next.1';
+
+    const MODEL_ID = 'onnx-community/gemma-3-1b-it-ONNX';
+    const $ = (id) => document.getElementById(id);
+    const state = { generator: null, systemPrompt: null, history: [], loading: false, generating: false };
+    const messagesEl = $('messages');
+
+    env.allowLocalModels = false;
+    env.useBrowserCache = true;
+
+    function setStatus(label, mode = '') {
+      $('statusText').textContent = label;
+      $('statusDot').className = 'dot' + (mode ? ' ' + mode : '');
+    }
+    function setProgress(value, title, detail) {
+      $('progressBar').style.width = Math.max(0, Math.min(100, value)) + '%';
+      if (title) $('loadTitle').textContent = title;
+      if (detail) $('loadDetail').textContent = detail;
+    }
+    function setBusy(busy) {
+      state.generating = busy;
+      $('sendButton').disabled = busy || !state.generator;
+      $('promptInput').disabled = busy || !state.generator;
+      $('loadButton').disabled = busy || state.loading;
+      if (!busy && state.generator) $('promptInput').focus();
+    }
+    function currentSystemPrompt() {
+      const now = new Date();
+      const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' }).format(now);
+      const time = new Intl.DateTimeFormat(undefined, { timeStyle: 'long' }).format(now);
+      const location = $('locationInput').value.trim() || 'Not provided';
+      return state.systemPrompt
+        .replaceAll('{{CURRENT_DATE}}', date)
+        .replaceAll('{{CURRENT_TIME}}', time)
+        .replaceAll('{{USER_LOCATION}}', location);
+    }
+    function addMessage(role, text) {
+      const empty = $('emptyState');
+      if (empty) empty.remove();
+      const row = document.createElement('div');
+      row.className = 'message ' + role;
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = role === 'user' ? 'Y' : '✳';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = text;
+      row.append(avatar, bubble);
+      messagesEl.append(row);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return bubble;
+    }
+    async function loadModel() {
+      if (state.loading || state.generator) return;
+      state.loading = true;
+      $('loadButton').disabled = true;
+      setStatus('Loading model', 'busy');
+      setProgress(3, 'Loading system prompt…', 'systemprompt.txt');
+      try {
+        const response = await fetch('./systemprompt.txt', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Could not load systemprompt.txt (HTTP ' + response.status + ').');
+        state.systemPrompt = await response.text();
+        if (!state.systemPrompt.trim()) throw new Error('systemprompt.txt is empty.');
+        setProgress(8, 'Downloading Gemma 3…', 'This is a one-time download; progress is approximate.');
+        const useWebGPU = !!navigator.gpu;
+        const options = { dtype: 'q4', device: useWebGPU ? 'webgpu' : 'wasm', progress_callback: (info) => {
+          if (info.status === 'progress' && Number.isFinite(info.progress)) {
+            const pct = Math.round(info.progress);
+            setProgress(8 + pct * .88, 'Downloading Gemma 3…', (info.file || 'Model files') + ' · ' + pct + '%');
+          } else if (info.status === 'done') {
+            setProgress(96, 'Preparing model…', info.file || 'Almost ready');
+          }
+        }};
+        try {
+          state.generator = await pipeline('text-generation', MODEL_ID, options);
+        } catch (gpuError) {
+          if (!useWebGPU) throw gpuError;
+          console.warn('WebGPU initialization failed; retrying with WASM.', gpuError);
+          setProgress(10, 'Switching to CPU mode…', 'WebGPU was unavailable for this device.');
+          state.generator = await pipeline('text-generation', MODEL_ID, {
+            dtype: 'q4', device: 'wasm',
+            progress_callback: options.progress_callback
+          });
+        }
+        setProgress(100, 'Model ready', 'System prompt loaded · ' + (useWebGPU ? 'WebGPU / WASM fallback' : 'WASM'));
+        setStatus('Ready', 'ready');
+        $('hint').textContent = 'Model ready · ' + (useWebGPU ? 'WebGPU' : 'CPU/WASM');
+        $('promptInput').disabled = false;
+        $('sendButton').disabled = false;
+        $('promptInput').focus();
+      } catch (error) {
+        console.error(error);
+        setStatus('Load failed');
+        setProgress(0, 'Could not load model', error.message || 'Check your connection and try again.');
+        $('hint').innerHTML = '<span class="error">Model failed to load. Check the console for details.</span>';
+      } finally {
+        state.loading = false;
+        $('loadButton').disabled = !!state.generator;
+        $('loadButton').textContent = state.generator ? 'Model loaded' : 'Retry load';
+      }
+    }
+    function extractAssistantText(output) {
+      const generated = output?.[0]?.generated_text;
+      if (Array.isArray(generated)) {
+        const last = generated[generated.length - 1];
+        return typeof last === 'string' ? last : (last?.content || '');
+      }
+      return typeof generated === 'string' ? generated : '';
+    }
+    async function sendMessage(text) {
+      if (!state.generator || state.generating || !text.trim()) return;
+      const userText = text.trim();
+      addMessage('user', userText);
+      state.history.push({ role: 'user', content: userText });
+      $('promptInput').value = '';
+      $('promptInput').style.height = 'auto';
+      setBusy(true);
+      setStatus('Thinking', 'busy');
+      const pending = addMessage('assistant', 'Thinking…');
+      try {
+        const messages = [
+          { role: 'system', content: currentSystemPrompt() },
+          ...state.history
+        ];
+        const output = await state.generator(messages, {
+          max_new_tokens: 512,
+          do_sample: true,
+          temperature: 0.7,
+          top_p: 0.9,
+          repetition_penalty: 1.08
+        });
+        const answer = extractAssistantText(output).trim() || 'I couldn’t generate a response. Please try again.';
+        pending.textContent = answer;
+        state.history.push({ role: 'assistant', content: answer });
+      } catch (error) {
+        console.error(error);
+        pending.textContent = 'Generation failed: ' + (error.message || 'Unknown error');
+        pending.classList.add('error');
+        state.history.pop();
+      } finally {
+        setBusy(false);
+        setStatus('Ready', 'ready');
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+    }
+
+    $('loadButton').addEventListener('click', loadModel);
+    $('chatForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      sendMessage($('promptInput').value);
+    });
+    $('promptInput').addEventListener('input', (event) => {
+      const el = event.currentTarget;
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 180) + 'px';
+    });
+    $('promptInput').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        $('chatForm').requestSubmit();
+      }
+    });
+    $('clearButton').addEventListener('click', () => {
+      state.history = [];
+      messagesEl.innerHTML = '<div class="empty" id="emptyState">Chat cleared. Your system prompt and loaded model are unchanged.</div>';
+    });
+    $('locationInput').value = localStorage.getItem('gemini-location') || '';
+    $('locationInput').addEventListener('change', () => {
+      localStorage.setItem('gemini-location', $('locationInput').value.trim());
+    });
+    loadModel();
+  </script>
+</body>
+</html>
