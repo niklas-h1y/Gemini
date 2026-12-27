@@ -88,6 +88,15 @@
     }
     function loadModel() {
       if (state.loading || state.ready) return;
+      if (!state.systemPrompt) {
+        fetchSystemPrompt().catch(error => {
+          setStatus('Load failed');
+          setProgress(0, 'Could not load system prompt', error.message);
+          $('loadButton').disabled = false;
+          $('loadButton').textContent = 'Retry load';
+        });
+        return;
+      }
       state.loading = true;
       $('loadButton').disabled = true;
       setStatus('Loading model', 'busy');
