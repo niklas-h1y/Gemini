@@ -186,20 +186,13 @@
       if (!response.ok) throw new Error('Could not load systemprompt.txt (HTTP ' + response.status + ').');
       state.systemPrompt = await response.text();
       if (!state.systemPrompt.trim()) throw new Error('systemprompt.txt is empty.');
-      worker.postMessage({ type: 'init', modelId: MODEL_ID });
+      loadModel();
     }
     fetchSystemPrompt().catch((error) => {
       setStatus('Load failed');
       setProgress(0, 'Could not load system prompt', error.message);
       $('loadButton').disabled = false;
       $('loadButton').textContent = 'Retry load';
-    });
-    $('loadButton').addEventListener('click', () => {
-      if (!state.systemPrompt) fetchSystemPrompt().catch(error => {
-        setProgress(0, 'Could not load system prompt', error.message);
-        $('loadButton').disabled = false;
-      });
-      else loadModel();
     });
   </script>
 </body>
