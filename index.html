@@ -44,7 +44,7 @@
     const $ = (id) => document.getElementById(id);
     const state = { worker: null, systemPrompt: null, history: [], loading: false, generating: false, ready: false };
     const messagesEl = $('messages');
-    const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('./worker.js?v=2', import.meta.url), { type: 'module' });
     state.worker = worker;
 
     function setStatus(label, mode = '') {
